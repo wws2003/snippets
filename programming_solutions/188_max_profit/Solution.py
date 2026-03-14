@@ -63,11 +63,11 @@ class Solution:
 
             # j > i + 2
             profits_nexti = profits[next_i]
+            buffer = np.zeros((kplus1, 2), dtype=np.int32)
             for j in range(i + 3, element_count):
                 # Potential profit from i to j, inclusive
                 prev_j = j - 1
-                profits_i[j] = np.zeros((kplus1, 2), dtype=np.int32)
-                profits_ij = profits_i[j]
+                profits_ij = buffer
                 profits_nexti_j = profits_nexti[j]
                 profits_i_prevj = profits_i[prev_j]
                 delta = prices[j] - price_i
@@ -77,7 +77,11 @@ class Solution:
                 profits_ij[1:, 0] = np.maximum(profits_nexti_j[1:, 0], np.maximum(profits_i_prevj[1:, 0], profits_nexti_prevj[0:-1, 1] + delta))
                 profits_ij[1:, 1] = np.maximum(profits_nexti_j[1:, 1], np.maximum(profits_i_prevj[1:, 1], profits_nexti_prevj[0:-1, 0] - delta))
 
-                del profits_nexti[prev_j]
+                profits_i[j] = profits_ij
+                
+                # Use buffer to save memory
+                buffer = profits_nexti_prevj
+                buffer[0, :] = [0, 0]
       
             del profits[i + 1]
             
